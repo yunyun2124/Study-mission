@@ -136,9 +136,13 @@
       out("\n== 2) 추가 미션 모두 완료 → 스티커 +1 ==");
       var before = st.board.length;
       var count = d.querySelectorAll("#extraList .mission").length;
-      for (var i = 0; i < count; i++) {
-        d.querySelectorAll("#extraList .mission")[i].click();
-        await wait(320);
+      var guard = 0;
+      while (w.__jaeyun.extraDoneCount() < count && guard < 12) {
+        var left = d.querySelectorAll("#extraList .mission[aria-checked=\"false\"]");
+        if (!left.length) break;
+        left[0].click();
+        await wait(350);
+        guard++;
       }
       st = w.__jaeyun.getState();
       check("모두 체크 후 스티커 +1", st.board.length === before + 1, before + " → " + st.board.length);
