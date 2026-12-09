@@ -1054,6 +1054,151 @@ button, .mission { touch-action: manipulation; }
   text-align: center;
 }
 
+/* ===== 스티커 받는 3가지 방법 ===== */
+.paths-card { padding: 12px 14px 4px; margin: 4px 0 20px; }
+.paths-card .section-head { margin-bottom: 0; }
+.paths-card .section-head h2 { color: var(--ink); font-size: 20px; text-shadow: none; }
+.path { padding: 11px 0 14px; border-top: 2px dashed var(--line); }
+.path.first { border-top: 0; padding-top: 8px; }
+.path-head { display: flex; gap: 9px; align-items: flex-start; margin-bottom: 10px; }
+.path-head > div { min-width: 0; }
+.path-no {
+  flex: 0 0 auto;
+  width: 25px;
+  height: 25px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 14px;
+  line-height: 1;
+  color: #fff;
+  background: var(--red);
+  box-shadow: 0 2px 0 var(--red-deep);
+}
+.path.p2 .path-no { background: var(--blue); box-shadow: 0 2px 0 var(--blue-deep); }
+.path.p3 .path-no { background: var(--gold-deep); box-shadow: 0 2px 0 #8d6100; }
+.path-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--ink);
+  letter-spacing: -0.2px;
+  word-break: keep-all;
+}
+.path-desc {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  word-break: keep-all;
+}
+.path-desc strong { color: #33406b; }
+.path-hint {
+  margin: 9px 2px 0;
+  min-height: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  text-align: center;
+  word-break: keep-all;
+}
+.path-hint.done { color: var(--green-deep); }
+
+.extra-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 22px;
+  padding: 15px 14px;
+  font-family: var(--font-title);
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.2px;
+  color: #fff;
+  background: linear-gradient(180deg, #6fa8ff 0%, var(--blue) 100%);
+  box-shadow: 0 6px 0 var(--blue-deep), 0 12px 20px rgba(47, 107, 255, 0.26);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.extra-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--blue-deep), 0 6px 12px rgba(47, 107, 255, 0.22); }
+.extra-btn:disabled {
+  background: linear-gradient(180deg, #4c5680 0%, #39416a 100%);
+  box-shadow: 0 4px 0 #232a4d;
+  color: #b9c3e4;
+  cursor: default;
+}
+
+.bonus-btn.wide {
+  width: 100%;
+  border-radius: 22px;
+  padding: 14px 14px 15px;
+  font-size: 19px;
+  box-shadow: 0 5px 0 #c98d00;
+}
+.bonus-btn.wide:active { transform: translateY(3px); box-shadow: 0 2px 0 #c98d00; }
+
+/* 추가 미션 고르기 시트 */
+.pick-intro { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--ink-soft); line-height: 1.5; word-break: keep-all; }
+.pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 50px;
+  padding: 9px 10px;
+  border-radius: 16px;
+  border: 2px solid #e6dcf2;
+  background: #fffdf6;
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #eee6f6;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.pick .pick-emoji { flex: 0 0 auto; font-size: 19px; line-height: 1; }
+.pick .pick-name { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.pick.on {
+  background: linear-gradient(180deg, #eaf2ff, #d9e7ff);
+  border-color: var(--blue);
+  box-shadow: 0 3px 0 #b9d0ff;
+}
+.pick.on .pick-name { color: var(--blue-deep); }
+.pick:active { transform: translateY(2px); box-shadow: 0 1px 0 #eee6f6; }
+.pick-empty { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+.pick-custom { margin-top: 10px; }
+.pick-picked {
+  margin: 10px 0 12px;
+  min-height: 20px;
+  font-family: var(--font-title);
+  font-size: 15px;
+  color: var(--blue-deep);
+  text-align: center;
+  word-break: keep-all;
+}
+.claim-btn:disabled { opacity: 0.5; box-shadow: 0 4px 0 #b9a9a9; cursor: default; }
+
+/* 스티커판 안 추가 미션 표시 */
+.cell-flag { position: absolute; right: 2px; top: 1px; font-size: 10px; line-height: 1; pointer-events: none; }
+.extra-log { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center; margin: 8px 2px 0; }
+.extra-log-label { font-size: 11.5px; font-weight: 900; color: #5a6a94; }
+.extra-chip {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #2b3f7a;
+  background: #eef3ff;
+  border: 1.5px solid #d6e2ff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  line-height: 1.35;
+}
+
 /* ===== 애니메이션 ===== */
 @keyframes badgeBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
 @keyframes boltBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.4; } }
@@ -1128,6 +1273,14 @@ button, .mission { touch-action: manipulation; }
   .rest-sub { font-size: 13px; }
   .edit-tabs .day-tab { font-size: 14px; padding: 7px 0 6px; }
   .step { min-width: 34px; height: 34px; font-size: 15px; padding: 0 7px; }
+  .paths-card { padding: 10px 10px 2px; }
+  .path-name { font-size: 17px; }
+  .path-desc { font-size: 12px; }
+  .extra-btn, .bonus-btn.wide { font-size: 18px; padding: 13px 10px; }
+  .pick { font-size: 14px; padding: 8px 8px; gap: 6px; }
+  .pick .pick-emoji { font-size: 17px; }
+  .cell-flag { font-size: 9px; }
+  .extra-chip { font-size: 11px; padding: 2px 7px; }
 }
 </style>
 </head>
@@ -1180,13 +1333,52 @@ button, .mission { touch-action: manipulation; }
       <div class="day-tabs" id="dayTabs" role="tablist" aria-label="요일별 미션 보기"></div>
       <p class="preview-note" id="previewNote" hidden></p>
       <div id="missionList" class="mission-list"></div>
-      <p class="mission-tip" id="missionTip">미션을 다 하면 <strong>어벤져스 스티커</strong>를 받을 수 있어요!</p>
+      <p class="mission-tip" id="missionTip">필수 미션을 다 하면 <strong>스티커 1개</strong>! 더 한 일은 <strong>⭐ 추가 미션 상</strong>에서!</p>
     </section>
 
-    <!-- ===== 스티커 받기 ===== -->
-    <section class="sticker-cta">
-      <button type="button" id="stickerBtn" class="sticker-btn" disabled>어벤져스 스티커 받기!</button>
-      <p class="sticker-hint" id="stickerHint">미션을 모두 완료하면 버튼이 켜져요!</p>
+    <!-- ===== 스티커 받는 3가지 방법 ===== -->
+    <section class="paths-card card" aria-labelledby="pathsTitle">
+      <div class="section-head">
+        <h2 id="pathsTitle">🛡️ 스티커 받는 3가지 방법</h2>
+      </div>
+
+      <!-- ① 꼭 해야 할 일 완료 -->
+      <div class="path first p1">
+        <div class="path-head">
+          <span class="path-no" aria-hidden="true">1</span>
+          <div>
+            <p class="path-name">꼭 해야 할 일 완료</p>
+            <p class="path-desc">오늘 미션을 <strong>모두</strong> 하면 스티커 1개 (하루 한 번)</p>
+          </div>
+        </div>
+        <button type="button" id="stickerBtn" class="sticker-btn" disabled>🛡️ 필수 미션 스티커 받기!</button>
+        <p class="path-hint" id="stickerHint">미션을 모두 완료하면 버튼이 켜져요!</p>
+      </div>
+
+      <!-- ② 추가 미션 상 -->
+      <div class="path p2">
+        <div class="path-head">
+          <span class="path-no" aria-hidden="true">2</span>
+          <div>
+            <p class="path-name">⭐ 추가 미션 상</p>
+            <p class="path-desc">필수 말고 <strong>스스로 더 한 일</strong>을 골라 스티커 받기</p>
+          </div>
+        </div>
+        <button type="button" id="extraBtn" class="extra-btn">⭐ 추가 미션 상 열기</button>
+        <p class="path-hint" id="extraHint">더 한 일을 골라서 스티커를 받아요</p>
+      </div>
+
+      <!-- ③ 엄마 보너스 -->
+      <div class="path p3">
+        <div class="path-head">
+          <span class="path-no" aria-hidden="true">3</span>
+          <div>
+            <p class="path-name">🎁 엄마 보너스 스티커</p>
+            <p class="path-desc">엄마·아빠가 그냥 줄 때 <strong>바로 1개</strong></p>
+          </div>
+        </div>
+        <button type="button" id="bonusBtn" class="bonus-btn wide">🎁 엄마 보너스 스티커</button>
+      </div>
     </section>
 
     <!-- ===== 스티커판 ===== -->
@@ -1197,9 +1389,9 @@ button, .mission { touch-action: manipulation; }
       </div>
       <p class="trophy" id="trophyBadge">🏆 달성한 판 0개</p>
       <ol class="board" id="board" aria-label="어벤져스 스티커 30칸"></ol>
+      <div class="extra-log" id="extraLog" hidden></div>
       <p class="board-note">30개를 다 모으면 <strong id="boardRewardNote">5,000원 받기</strong> 🎁</p>
       <div class="board-actions">
-        <button type="button" id="bonusBtn" class="bonus-btn">🎁 엄마 보너스 스티커</button>
         <button type="button" id="momBtn" class="mom-btn">⚙️ 엄마 설정</button>
       </div>
     </section>
@@ -1213,12 +1405,12 @@ button, .mission { touch-action: manipulation; }
 
 <!-- ===== 엄마 설정 (바텀시트) ===== -->
 <div class="sheet-wrap" id="settingsWrap" hidden>
-  <div class="sheet-backdrop" data-close="1"></div>
+  <div class="sheet-backdrop" data-close="settings"></div>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="sheet-grab" aria-hidden="true"></div>
     <div class="sheet-head">
       <h2 id="settingsTitle">⚙️ 엄마 설정</h2>
-      <button type="button" class="x-btn" data-close="1" aria-label="닫기">✕</button>
+      <button type="button" class="x-btn" data-close="settings" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body">
       <div class="field">
@@ -1242,6 +1434,17 @@ button, .mission { touch-action: manipulation; }
         </div>
         <button type="button" id="resetMissionsBtn" class="ghost-btn">기본 요일표로 복원</button>
         <p class="field-help">요일을 골라 그 날의 미션만 고칠 수 있어요. <strong>한 번</strong>은 카드를 눌러 한 번에 체크, <strong>1·2</strong>처럼 고르면 단계 버튼으로 나누어 체크해요. 미션을 다 지우면 그 요일은 쉬는 날이 돼요.</p>
+      </div>
+
+      <div class="field">
+        <p class="field-label">⭐ 추가 미션 상 목록</p>
+        <div id="extraEditor" class="editor"></div>
+        <div class="row">
+          <input id="newExtraName" class="text-input" type="text" maxlength="20" placeholder="새 추가 미션 (예: 피아노 30분)" />
+          <button type="button" id="addExtraBtn" class="mini-btn">추가</button>
+        </div>
+        <button type="button" id="resetExtraBtn" class="ghost-btn">기본 목록으로 복원</button>
+        <p class="field-help">아이가 <strong>⭐ 추가 미션 상</strong>에서 고를 수 있는 목록이에요. 아이콘·이름을 고치거나 지울 수 있고, 목록에 없는 일은 아이가 직접 적어도 돼요. 스티커는 어른 확인을 통과해야 나가요.</p>
       </div>
 
       <div class="field">
@@ -1275,6 +1478,28 @@ button, .mission { touch-action: manipulation; }
         <input id="fileInput" type="file" accept=".json,application/json" hidden />
         <p class="field-help">이 브라우저에만 저장돼요. 브라우저 기록을 지우면 스티커도 사라지니 가끔 파일로 저장해 두세요.</p>
       </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== ⭐ 추가 미션 상 (무엇을 더 했는지 고르기) ===== -->
+<div class="sheet-wrap" id="extraWrap" hidden>
+  <div class="sheet-backdrop" data-close="extra"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="extraTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="extraTitle">⭐ 추가 미션 상</h2>
+      <button type="button" class="x-btn" data-close="extra" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="pick-intro">오늘 필수 미션 말고 <strong>스스로 더 한 일</strong>을 하나 골라요. 고른 뒤 어른 확인을 하면 스티커 1개!</p>
+      <div class="pick-grid" id="extraPickGrid"></div>
+      <div class="pick-custom">
+        <input id="extraCustom" class="text-input" type="text" maxlength="20" placeholder="목록에 없으면 직접 적기 (예: 피아노 30분)" autocomplete="off" />
+      </div>
+      <p class="pick-picked" id="extraPicked">아직 고르지 않았어요</p>
+      <button type="button" id="extraClaimBtn" class="claim-btn" disabled>⭐ 스티커 받기 (어른 확인)</button>
+      <button type="button" class="ghost-btn wide" data-close="extra">그만두기</button>
     </div>
   </section>
 </div>
@@ -1323,6 +1548,7 @@ button, .mission { touch-action: manipulation; }
   var XLINKNS = "http://www.w3.org/1999/xlink";
   var MAX_MISSIONS = 12;
   var MAX_STEPS = 4;
+  var MAX_EXTRA = 12;
 
   var DEFAULT_TITLE = "출동! 재윤 대원의 미션 대작전";
   var DEFAULT_REWARD = "5,000원 받기";
@@ -1359,9 +1585,20 @@ button, .mission { touch-action: manipulation; }
     { id: "m_engread", emoji: "📖", name: "영어독서 2권", steps: ["1", "2"] }
   ];
 
+  /* ⭐ 추가 미션 상 기본 목록 (⚙️ 엄마 설정에서 고치고 지울 수 있어요) */
+  var DEFAULT_EXTRA = [
+    { id: "x_book", emoji: "📚", name: "책 더 읽기" },
+    { id: "x_work", emoji: "✏️", name: "문제집 더 풀기" },
+    { id: "x_eng", emoji: "🔤", name: "영어 더 하기" },
+    { id: "x_tidy", emoji: "🧹", name: "스스로 정리하기" },
+    { id: "x_sib", emoji: "🤝", name: "동생 잘 챙기기" },
+    { id: "x_piano", emoji: "🎹", name: "연습 더 하기" }
+  ];
+
   var state = null;
   var viewDay = null;   /* 화면에서 보고 있는 요일 (처음엔 오늘) */
   var editDay = null;   /* 엄마 설정에서 고치는 요일 */
+  var extraPick = null; /* ⭐ 추가 미션 상에서 고른 것 { emoji, name } */
   var animateIndex = -1;
   var saveTimer = null;
   var toastTimer = null;
@@ -1402,12 +1639,32 @@ button, .mission { touch-action: manipulation; }
       title: DEFAULT_TITLE,
       reward: DEFAULT_REWARD,
       schedule: defaultSchedule(),
+      extraMissions: defaultExtras(),
       checks: {},
       board: [],
       boardsDone: 0,
       history: [],
       lastVisit: null
     };
+  }
+
+  function defaultExtras() {
+    return DEFAULT_EXTRA.map(function (x) { return { id: x.id, emoji: x.emoji, name: x.name }; });
+  }
+
+  function normalizeExtras(list) {
+    if (!Array.isArray(list)) return defaultExtras();
+    var out = [];
+    for (var i = 0; i < list.length && out.length < MAX_EXTRA; i++) {
+      var x = list[i];
+      if (!x || typeof x.name !== "string" || !x.name.trim()) continue;
+      out.push({
+        id: String(x.id || ("x_" + i)),
+        emoji: (typeof x.emoji === "string" && x.emoji.trim()) ? x.emoji.trim().slice(0, 4) : "⭐",
+        name: x.name.trim().slice(0, 20)
+      });
+    }
+    return out;
   }
 
   /* ---------- 저장 / 불러오기 ---------- */
@@ -1437,6 +1694,9 @@ button, .mission { touch-action: manipulation; }
 
     if (typeof raw.title === "string" && raw.title.trim()) s.title = raw.title.trim().slice(0, 40);
     if (typeof raw.reward === "string" && raw.reward.trim()) s.reward = raw.reward.trim().slice(0, 40);
+
+    /* 예전 기록(extraMissions 없음)은 기본 목록을 그대로 쓰고, 지운 목록은 빈 배열로 유지 */
+    if (Array.isArray(raw.extraMissions)) s.extraMissions = normalizeExtras(raw.extraMissions);
 
     if (raw.schedule && typeof raw.schedule === "object" && !Array.isArray(raw.schedule)) {
       for (var i = 0; i < DAY_ORDER.length; i++) {
@@ -1476,6 +1736,11 @@ button, .mission { touch-action: manipulation; }
           rot: Number(e.rot) || 0
         };
         if (e.manual) item.manual = true;
+        if (e.extra) {
+          item.extra = true;
+          item.extraReason = (typeof e.extraReason === "string") ? e.extraReason.trim().slice(0, 20) : "";
+          item.extraEmoji = (typeof e.extraEmoji === "string" && e.extraEmoji.trim()) ? e.extraEmoji.trim().slice(0, 4) : "⭐";
+        }
         board.push(item);
       }
       s.board = board;
@@ -1604,9 +1869,17 @@ button, .mission { touch-action: manipulation; }
   function hasTodaySticker() {
     var key = todayKey();
     for (var i = 0; i < state.board.length; i++) {
-      if (state.board[i].key === key && !state.board[i].manual) return true;
+      if (state.board[i].key === key && !state.board[i].manual && !state.board[i].extra) return true;
     }
     return false;
+  }
+
+  function extraTodayCount() {
+    var key = todayKey(), n = 0;
+    for (var i = 0; i < state.board.length; i++) {
+      if (state.board[i].key === key && state.board[i].extra) n += 1;
+    }
+    return n;
   }
   function nextFace() { return FACES[state.board.length % FACES.length]; }
   function randomRot() { return Math.round((Math.random() * 30 - 15) * 10) / 10; }
@@ -1657,6 +1930,33 @@ button, .mission { touch-action: manipulation; }
     renderEditor();
     showStamp(face);
     toast("🎁 엄마 보너스 스티커 +1! (지금 " + state.board.length + "/30)");
+    if (state.board.length >= BOARD_SIZE) window.setTimeout(openCelebrate, 900);
+  }
+
+  /* ⭐ 추가 미션 상: 무엇을 더 했는지 골라 어른 확인을 통과하면 +1 */
+  function awardExtraSticker(pick) {
+    if (!pick || !pick.name) { toast("무엇을 더 했는지 먼저 골라 주세요."); return; }
+    if (state.board.length >= BOARD_SIZE) {
+      toast("스티커판이 가득 찼어요! 상품을 받고 새 판을 시작해요.");
+      openCelebrate();
+      return;
+    }
+    var face = nextFace();
+    state.board.push({
+      key: todayKey(),
+      label: todayLabel(),
+      face: face,
+      rot: randomRot(),
+      extra: true,
+      extraReason: String(pick.name).slice(0, 20),
+      extraEmoji: pick.emoji || "⭐"
+    });
+    animateIndex = state.board.length - 1;
+    save();
+    render();
+    renderEditor();
+    showStamp(face, "추가!");
+    toast("⭐ 추가 미션 상 +1! " + (pick.emoji || "⭐") + " " + pick.name + " (지금 " + state.board.length + "/30)");
     if (state.board.length >= BOARD_SIZE) window.setTimeout(openCelebrate, 900);
   }
 
@@ -1727,7 +2027,7 @@ button, .mission { touch-action: manipulation; }
     }
   }
 
-  function showStamp(face) {
+  function showStamp(face, word) {
     var layer = byId("stampLayer");
     if (!layer) return;
     layer.textContent = "";
@@ -1738,10 +2038,10 @@ button, .mission { touch-action: manipulation; }
     big.setAttribute("aria-hidden", "true");
     layer.appendChild(big);
 
-    var word = document.createElement("span");
-    word.className = "stamp-word";
-    word.textContent = "출동!";
-    layer.appendChild(word);
+    var wordEl = document.createElement("span");
+    wordEl.className = "stamp-word";
+    wordEl.textContent = word || "출동!";
+    layer.appendChild(wordEl);
 
     window.setTimeout(function () { layer.textContent = ""; }, 950);
   }
@@ -1936,6 +2236,7 @@ button, .mission { touch-action: manipulation; }
       if (entry) {
         var face = entry.face || FACES[i % FACES.length];
         li.classList.add("filled");
+        if (entry.extra) li.classList.add("extra");
         li.style.setProperty("--tint", TINTS[face] || "#fff1d6");
         li.style.setProperty("--rot", (Number(entry.rot) || 0) + "deg");
 
@@ -1946,6 +2247,14 @@ button, .mission { touch-action: manipulation; }
         art.decoding = "async";
         art.setAttribute("aria-hidden", "true");
         li.appendChild(art);
+
+        if (entry.extra) {
+          var flag = document.createElement("span");
+          flag.className = "cell-flag";
+          flag.setAttribute("aria-hidden", "true");
+          flag.textContent = "⭐";
+          li.appendChild(flag);
+        }
 
         if (entry.label) {
           var date = document.createElement("span");
@@ -1970,7 +2279,7 @@ button, .mission { touch-action: manipulation; }
       }
 
       li.setAttribute("aria-label", entry
-        ? n + "번째 칸, " + (entry.label || "") + " 어벤져스 스티커"
+        ? n + "번째 칸, " + (entry.label || "") + (entry.extra ? (" 추가 미션 " + (entry.extraReason || "")) : "") + " 어벤져스 스티커"
         : n + "번째 칸, 비어 있음" + (n === BOARD_SIZE ? ", 상품 칸" : ""));
       frag.appendChild(li);
     }
@@ -2039,31 +2348,88 @@ button, .mission { touch-action: manipulation; }
       btn.disabled = true;
       btn.classList.add("rest");
       btn.textContent = "🛋️ 오늘은 쉬는 날이에요!";
-      hint.textContent = "쉬는 날엔 스티커 대신 푹 쉬어요 🛡️";
+      hint.textContent = "쉬는 날엔 필수 미션은 없어요. 더 한 게 있으면 ⭐ 추가 미션 상!";
       hint.classList.add("done");
       return;
     }
 
-    btn.textContent = "🛡️ 어벤져스 스티커 받기!";
+    btn.textContent = "🛡️ 필수 미션 스티커 받기!";
 
     if (stamped) {
       btn.disabled = false;
       btn.classList.add("locked");
       btn.setAttribute("aria-disabled", "true");
-      btn.textContent = "🛡️ 오늘 스티커 완료!";
-      hint.textContent = "오늘 스티커 완료! 하루에 1번만 받을 수 있어요 🛡️";
+      btn.textContent = "🛡️ 필수 미션 스티커 완료!";
+      hint.textContent = "오늘 꼭 해야 할 일은 끝! 스스로 더 했으면 ⭐ 추가 미션 상을 눌러요";
       hint.classList.add("done");
       return;
     }
     if (allDone) {
       btn.disabled = false;
       btn.classList.add("ready");
-      hint.textContent = "준비 완료! 버튼을 눌러 스티커를 받아요! 🛡️";
+      hint.textContent = "필수 미션 완료! 버튼을 눌러 스티커를 받아요! 🛡️";
       return;
     }
 
     btn.disabled = true;
-    hint.textContent = "미션 " + (total - done) + "개만 더 하면 스티커!";
+    hint.textContent = "필수 미션 " + (total - done) + "개만 더 하면 스티커!";
+  }
+
+  /* ⭐ 추가 미션 상 상태 */
+  function renderExtraArea() {
+    var btn = byId("extraBtn");
+    var hint = byId("extraHint");
+    if (!btn || !hint) return;
+
+    var n = extraTodayCount();
+    var full = state.board.length >= BOARD_SIZE;
+    btn.disabled = full;
+    hint.classList.remove("done");
+
+    if (full) {
+      hint.textContent = "스티커판이 가득 찼어요! 상품을 받고 새 판을 시작해요 🎁";
+      return;
+    }
+    if (n > 0) {
+      hint.textContent = "오늘 추가 미션 스티커 " + n + "개! 더 하면 또 받을 수 있어요";
+      hint.classList.add("done");
+      return;
+    }
+    hint.textContent = state.extraMissions.length
+      ? "목록에서 고르거나 직접 적어서 스티커를 받아요"
+      : "목록이 비었어요. 직접 적어서 스티커를 받아요";
+  }
+
+  /* 스티커판 아래에 추가 미션으로 받은 기록을 짧게 보여 줌 */
+  function renderExtraLog() {
+    var box = byId("extraLog");
+    if (!box) return;
+    var items = [];
+    for (var i = 0; i < state.board.length; i++) {
+      if (state.board[i].extra) items.push(state.board[i]);
+    }
+    box.textContent = "";
+    if (!items.length) { box.hidden = true; return; }
+
+    box.hidden = false;
+    var label = document.createElement("span");
+    label.className = "extra-log-label";
+    label.textContent = "⭐ 추가 미션";
+    box.appendChild(label);
+
+    var start = Math.max(0, items.length - 4);
+    for (var j = start; j < items.length; j++) {
+      var chip = document.createElement("span");
+      chip.className = "extra-chip";
+      chip.textContent = (items[j].extraEmoji || "⭐") + " " + (items[j].extraReason || "추가 미션");
+      box.appendChild(chip);
+    }
+    if (items.length > 4) {
+      var more = document.createElement("span");
+      more.className = "extra-chip";
+      more.textContent = "+" + (items.length - 4);
+      box.appendChild(more);
+    }
   }
 
   function render() {
@@ -2073,6 +2439,121 @@ button, .mission { touch-action: manipulation; }
     renderBoard();
     renderGoal();
     renderStickerArea();
+    renderExtraArea();
+    renderExtraLog();
+  }
+
+  /* ---------- ⭐ 추가 미션 상 (무엇을 더 했는지 고르기) ---------- */
+  function renderExtraPicker() {
+    var grid = byId("extraPickGrid");
+    if (!grid) return;
+    grid.textContent = "";
+
+    var list = state.extraMissions || [];
+    for (var i = 0; i < list.length; i++) {
+      (function (item) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pick";
+        b.setAttribute("data-name", item.name);
+        b.setAttribute("aria-pressed", "false");
+
+        var em = document.createElement("span");
+        em.className = "pick-emoji";
+        em.setAttribute("aria-hidden", "true");
+        em.textContent = item.emoji || "⭐";
+
+        var nm = document.createElement("span");
+        nm.className = "pick-name";
+        nm.textContent = item.name;
+
+        b.appendChild(em);
+        b.appendChild(nm);
+        b.addEventListener("click", function () { chooseExtra(item.emoji, item.name); });
+        grid.appendChild(b);
+      })(list[i]);
+    }
+
+    if (!list.length) {
+      var p = document.createElement("p");
+      p.className = "pick-empty";
+      p.textContent = "고를 수 있는 목록이 비어 있어요. 아래 칸에 직접 적어 주세요.";
+      grid.appendChild(p);
+    }
+  }
+
+  function updateExtraPickUI() {
+    var grid = byId("extraPickGrid");
+    if (grid) {
+      var picks = grid.querySelectorAll(".pick");
+      for (var i = 0; i < picks.length; i++) {
+        var match = !!(extraPick && !extraPick.custom && picks[i].getAttribute("data-name") === extraPick.name);
+        picks[i].classList.toggle("on", match);
+        picks[i].setAttribute("aria-pressed", match ? "true" : "false");
+      }
+    }
+    var picked = byId("extraPicked");
+    if (picked) {
+      picked.textContent = extraPick
+        ? ("고른 것: " + (extraPick.emoji || "⭐") + " " + extraPick.name)
+        : "아직 고르지 않았어요";
+    }
+    var claim = byId("extraClaimBtn");
+    if (claim) claim.disabled = !extraPick || state.board.length >= BOARD_SIZE;
+  }
+
+  function chooseExtra(emoji, name) {
+    extraPick = { emoji: emoji || "⭐", name: name };
+    var custom = byId("extraCustom");
+    if (custom) custom.value = "";
+    updateExtraPickUI();
+  }
+
+  function openExtraPicker() {
+    if (state.board.length >= BOARD_SIZE) {
+      toast("스티커판이 가득 찼어요! 상품을 받고 새 판을 시작해요.");
+      openCelebrate();
+      return;
+    }
+    extraPick = null;
+    var custom = byId("extraCustom");
+    if (custom) custom.value = "";
+    renderExtraPicker();
+    updateExtraPickUI();
+    byId("extraWrap").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeExtraPicker() {
+    var wrap = byId("extraWrap");
+    if (wrap) wrap.hidden = true;
+    extraPick = null;
+    document.body.style.overflow = "";
+    syncScrollLock();
+  }
+
+  /* 고른 뒤 어른 확인을 통과해야 스티커 +1 */
+  function claimExtraSticker() {
+    if (!extraPick) { toast("먼저 무엇을 더 했는지 골라 주세요."); return; }
+    if (state.board.length >= BOARD_SIZE) {
+      toast("스티커판이 가득 찼어요! 상품을 받고 새 판을 시작해요.");
+      return;
+    }
+    var pick = { emoji: extraPick.emoji || "⭐", name: extraPick.name };
+    openGate(function () {
+      closeExtraPicker();
+      awardExtraSticker(pick);
+    });
+  }
+
+  function syncScrollLock() {
+    var ids = ["settingsWrap", "extraWrap", "celebrateWrap", "gateWrap"];
+    var locked = false;
+    for (var i = 0; i < ids.length; i++) {
+      var el = byId(ids[i]);
+      if (el && !el.hidden) locked = true;
+    }
+    document.body.style.overflow = locked ? "hidden" : "";
   }
 
   /* ---------- 엄마 설정 ---------- */
@@ -2168,8 +2649,95 @@ button, .mission { touch-action: manipulation; }
     if (minus) minus.disabled = state.board.length === 0;
   }
 
+  /* ⚙️ 엄마 설정 · ⭐ 추가 미션 상 목록 고치기 */
+  function renderExtraEditor() {
+    var box = byId("extraEditor");
+    if (!box) return;
+    box.textContent = "";
+
+    var list = state.extraMissions || [];
+    for (var i = 0; i < list.length; i++) {
+      (function (item, idx) {
+        var row = document.createElement("div");
+        row.className = "edit-row";
+
+        var line = document.createElement("div");
+        line.className = "edit-line";
+
+        var em = document.createElement("input");
+        em.type = "text";
+        em.className = "edit-emoji";
+        em.value = item.emoji || "⭐";
+        em.maxLength = 4;
+        em.setAttribute("data-xidx", String(idx));
+        em.setAttribute("data-field", "emoji");
+        em.setAttribute("aria-label", "추가 미션 아이콘");
+
+        var name = document.createElement("input");
+        name.type = "text";
+        name.className = "edit-name";
+        name.value = item.name;
+        name.maxLength = 20;
+        name.setAttribute("data-xidx", String(idx));
+        name.setAttribute("data-field", "name");
+        name.setAttribute("aria-label", "추가 미션 이름");
+
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "🗑";
+        del.setAttribute("data-xidx", String(idx));
+        del.setAttribute("data-xdel", "1");
+        del.setAttribute("aria-label", item.name + " 삭제");
+
+        line.appendChild(em);
+        line.appendChild(name);
+        line.appendChild(del);
+        row.appendChild(line);
+        box.appendChild(row);
+      })(list[i], i);
+    }
+
+    if (!list.length) {
+      var p = document.createElement("p");
+      p.className = "field-help";
+      p.style.marginTop = "0";
+      p.textContent = "목록이 비었어요. 아래 칸에서 추가하거나 기본 목록으로 복원하세요. 아이는 직접 적어서도 받을 수 있어요.";
+      box.appendChild(p);
+    }
+
+    var addBtn = byId("addExtraBtn");
+    if (addBtn) addBtn.disabled = list.length >= MAX_EXTRA;
+  }
+
+  function addExtraFromInput() {
+    var input = byId("newExtraName");
+    var name = input ? input.value.trim() : "";
+    if (!name) { toast("추가 미션 이름을 적어 주세요."); if (input) input.focus(); return; }
+    if (state.extraMissions.length >= MAX_EXTRA) { toast("추가 미션은 " + MAX_EXTRA + "개까지만 넣을 수 있어요."); return; }
+    state.extraMissions.push({
+      id: "x_" + Date.now().toString(36) + Math.floor(Math.random() * 1000),
+      emoji: "⭐",
+      name: name.slice(0, 20)
+    });
+    if (input) input.value = "";
+    save();
+    renderExtraEditor();
+    renderExtraArea();
+    toast("추가 미션 상에 '" + name.slice(0, 20) + "'을(를) 넣었어요.");
+  }
+
+  function resetExtraMissions() {
+    state.extraMissions = defaultExtras();
+    save();
+    renderExtraEditor();
+    renderExtraArea();
+    toast("⭐ 추가 미션 상 목록을 기본으로 되돌렸어요.");
+  }
+
   function openSettings() {
     renderEditor();
+    renderExtraEditor();
     var rewardInput = byId("rewardInput");
     if (rewardInput) rewardInput.value = state.reward;
     var titleInput = byId("titleInput");
@@ -2182,6 +2750,7 @@ button, .mission { touch-action: manipulation; }
     byId("settingsWrap").hidden = true;
     document.body.style.overflow = "";
     disarmFullReset();
+    syncScrollLock();
   }
 
   function openCelebrate() {
@@ -2196,6 +2765,7 @@ button, .mission { touch-action: manipulation; }
   function closeCelebrate() {
     byId("celebrateWrap").hidden = true;
     document.body.style.overflow = "";
+    syncScrollLock();
   }
 
   /* ---------- 어른 확인 ---------- */
@@ -2231,6 +2801,7 @@ button, .mission { touch-action: manipulation; }
     gateState.answer = null;
     gateState.onPass = null;
     document.body.style.overflow = "";
+    syncScrollLock();
   }
 
   function shakeGate() {
@@ -2390,6 +2961,7 @@ button, .mission { touch-action: manipulation; }
     save();
     render();
     renderEditor();
+    renderExtraEditor();
     toast("백업을 가져왔어요! 스티커 " + state.board.length + "/30, 달성한 판 " + state.boardsDone + "개");
   }
 
@@ -2454,6 +3026,68 @@ button, .mission { touch-action: manipulation; }
     var bonusBtn = byId("bonusBtn");
     if (bonusBtn) bonusBtn.addEventListener("click", function () { openGate(awardBonusSticker); });
 
+    var extraBtn = byId("extraBtn");
+    if (extraBtn) extraBtn.addEventListener("click", openExtraPicker);
+
+    var extraClaimBtn = byId("extraClaimBtn");
+    if (extraClaimBtn) extraClaimBtn.addEventListener("click", claimExtraSticker);
+
+    var extraCustom = byId("extraCustom");
+    if (extraCustom) {
+      extraCustom.addEventListener("input", function () {
+        var v = extraCustom.value.trim();
+        extraPick = v ? { emoji: "⭐", name: v.slice(0, 20), custom: true } : null;
+        updateExtraPickUI();
+      });
+      extraCustom.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter") return;
+        ev.preventDefault();
+        if (extraPick) claimExtraSticker();
+        else extraCustom.blur();
+      });
+    }
+
+    var extraEditor = byId("extraEditor");
+    if (extraEditor) {
+      extraEditor.addEventListener("input", function (ev) {
+        var el = ev.target;
+        var idx = parseInt(el.getAttribute("data-xidx"), 10);
+        var field = el.getAttribute("data-field");
+        if (isNaN(idx) || !field || !state.extraMissions[idx]) return;
+        if (field === "name") {
+          state.extraMissions[idx].name = el.value.slice(0, 20) || "추가 미션";
+        } else if (field === "emoji") {
+          state.extraMissions[idx].emoji = el.value.slice(0, 4) || "⭐";
+        }
+        saveSoon();
+        renderExtraArea();
+      });
+      extraEditor.addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("[data-xdel]") : null;
+        if (!btn) return;
+        var idx = parseInt(btn.getAttribute("data-xidx"), 10);
+        if (isNaN(idx) || !state.extraMissions[idx]) return;
+        var removed = state.extraMissions.splice(idx, 1)[0];
+        save();
+        renderExtraEditor();
+        renderExtraArea();
+        toast("'" + removed.name + "' 항목을 지웠어요.");
+      });
+    }
+
+    var addExtraBtn = byId("addExtraBtn");
+    if (addExtraBtn) addExtraBtn.addEventListener("click", addExtraFromInput);
+
+    var newExtraName = byId("newExtraName");
+    if (newExtraName) {
+      newExtraName.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); addExtraFromInput(); }
+      });
+    }
+
+    var resetExtraBtn = byId("resetExtraBtn");
+    if (resetExtraBtn) resetExtraBtn.addEventListener("click", resetExtraMissions);
+
     var gateOk = byId("gateOkBtn");
     if (gateOk) gateOk.addEventListener("click", submitGate);
     var gateCancel = byId("gateCancelBtn");
@@ -2479,7 +3113,9 @@ button, .mission { touch-action: manipulation; }
     for (var ci = 0; ci < closers.length; ci++) {
       (function (el) {
         el.addEventListener("click", function () {
-          if (el.closest(".sheet-wrap")) closeSettings();
+          var kind = el.getAttribute("data-close");
+          if (kind === "settings") closeSettings();
+          else if (kind === "extra") closeExtraPicker();
           else if (el.closest(".modal-wrap")) closeCelebrate();
         });
       })(closers[ci]);
@@ -2620,8 +3256,10 @@ button, .mission { touch-action: manipulation; }
       var gate = byId("gateWrap");
       var celebrate = byId("celebrateWrap");
       var settings = byId("settingsWrap");
+      var extra = byId("extraWrap");
       if (gate && !gate.hidden) closeGate();
       else if (celebrate && !celebrate.hidden) closeCelebrate();
+      else if (extra && !extra.hidden) closeExtraPicker();
       else if (settings && !settings.hidden) closeSettings();
     });
   }

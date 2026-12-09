@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>폭 검사 (390 / 375 / 360)</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #111; color: #eee; }
+  .row { display: flex; gap: 10px; align-items: flex-start; padding: 8px; }
+  .col { flex: 0 0 auto; }
+  .col h2 { font-size: 13px; margin: 0 0 4px; }
+  iframe { border: 2px solid #555; display: block; height: 3000px; }
+  pre { font-size: 12px; white-space: pre-wrap; padding: 8px; margin: 0; color: #9f9; }
+  .bad { color: #f88; }
+</style>
+</head>
+<body>
+<pre id="out">측정 중…</pre>
+<div class="row" id="row"></div>
+<script>
+(function () {
+  var widths = [390, 375, 360];
+  var lines = [];
+  var row = document.getElementById("row");
+  var pending = widths.length;
+
+  function check(win, width) {
+    var doc = win.document;
+    var de = doc.documentElement;
+    var out = [];
+    out.push("[" + width + "px] scrollWidth=" + de.scrollWidth + " clientWidth=" + de.clientWidth +
+      (de.scrollWidth > de.clientWidth ? "  ⚠ 가로 넘침 " + (de.scrollWidth - de.clientWidth) + "px" : "  ✓ 넘침 없음"));
+
+    var all = doc.querySelectorAll("body *");
+    var bad = [];
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var st = win.getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden") continue;
+      var r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      if (r.right > width + 0.5 || r.left < -0.5) {
+        bad.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.className && typeof el.className === "string" ? "." + el.className.split(" ").join(".") : "") +
+          " [" + Math.round(r.left) + "~" + Math.round(r.right) + "]");
+      }
+    }
+    out.push("  요소 넘침 " + bad.length + "건" + (bad.length ? ": " + bad.slice(0, 6).join(" | ") : ""));
+    return out.join("\n");
+  }
+
+  widths.forEach(function (w) {
+    var col = document.createElement("div");
+    col.className = "col";
+    var h = document.createElement("h2");
+    h.textContent = w + "px";
+    col.appendChild(h);
+    var f = document.createElement("iframe");
+    f.width = w;
+    f.src = "./index.html";
+    f.addEventListener("load", function () {
+      try {
+        lines.push(check(f.contentWindow, w));
+      } catch (err) {
+        lines.push("[" + w + "px] 측정 실패: " + err);
+      }
+      pending -= 1;
+      var pre = document.getElementById("out");
+      pre.textContent = lines.join("\n\n");
+      pre.className = lines.join(" ").indexOf("⚠") >= 0 || lines.join(" ").indexOf("넘침 0건") === -1 ? "bad" : "";
+      document.title = pending === 0 ? "DONE" : "measuring " + pending;
+    });
+    col.appendChild(f);
+    row.appendChild(col);
+  });
+})();
+</script>
+</body>
+</html>
