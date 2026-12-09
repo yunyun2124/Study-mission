@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>미션판 검사 중</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #111; color: #eee; }
+  .row { display: flex; gap: 10px; align-items: flex-start; padding: 8px; flex-wrap: wrap; }
+  .col { flex: 0 0 auto; }
+  .col h2 { font-size: 13px; margin: 0 0 4px; }
+  iframe { border: 2px solid #555; display: block; }
+  pre { font-size: 12px; white-space: pre-wrap; padding: 8px; margin: 0; color: #9f9; }
+  .bad { color: #f88; }
+</style>
+</head>
+<body>
+<pre id="out">검사 중…</pre>
+<div class="row" id="row"></div>
+<script>
+(function () {
+  var APP = "../index.html";
+  var KEY = "jaeyun.missionboard.v1";
+  var lines = [];
+  var failed = false;
+
+  function out(t) {
+    lines.push(t);
+    var pre = document.getElementById("out");
+    pre.textContent = lines.join("\n");
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function makeFrame(w, h) {
+    var col = document.createElement("div");
+    col.className = "col";
+    var hd = document.createElement("h2");
+    hd.textContent = w + "px";
+    col.appendChild(hd);
+    var f = document.createElement("iframe");
+    f.width = w;
+    f.style.height = (h || 3000) + "px";
+    f.src = APP;
+    col.appendChild(f);
+    document.getElementById("row").appendChild(col);
+    return f;
+  }
+  function todayKeyStr() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function names(list) { return list.map(function (m) { return m.name; }).join(" / "); }
+  function check(label, cond, detail) {
+    if (!cond) failed = true;
+    out((cond ? "✓ " : "✗ ") + label + (detail ? " — " + detail : ""));
+  }
+
+  function measure(win, width, label) {
+    var doc = win.document;
+    var de = doc.documentElement;
+    var head = "[" + width + "px" + (label ? " · " + label : "") + "] scrollWidth=" + de.scrollWidth +
+      " clientWidth=" + de.clientWidth +
+      (de.scrollWidth > de.clientWidth ? "  ⚠ 가로 넘침 " + (de.scrollWidth - de.clientWidth) + "px" : "  ✓ 넘침 없음");
+    var all = doc.querySelectorAll("body *");
+    var bad = [];
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var st = win.getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden" || st.position === "fixed") continue;
+      var r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      if (r.right > width + 0.5 || r.left < -0.5) {
+        bad.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+          (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).join(".") : "") +
+          " [" + Math.round(r.left) + "~" + Math.round(r.right) + "]");
+      }
+    }
+    return head + "\n  요소 넘침 " + bad.length + "건" + (bad.length ? ": " + bad.slice(0, 6).join(" | ") : "");
+  }
+
+  var legacy = {
+    version: 1,
+    title: "출동! 재윤 대원의 미션 대작전",
+    reward: "5,000원 받기",
+    schedule: {
+      "3": [
+        { id: "w1", emoji: "🔢", name: "수요일 미션A", steps: ["1", "2"] },
+        { id: "w2", emoji: "📚", name: "수요일 미션B" }
+      ]
+    },
+    extraMissions: [
+      { id: "x1", emoji: "🎹", name: "피아노 30분" },
+      { id: "x2", emoji: "🧹", name: "정리하기" }
+    ],
+    checks: {},
+    board: [
+      { key: "2026-12-01", label: "12/1", face: "ironman", rot: 3, extra: true, extraReason: "책 더 읽기", extraEmoji: "📚" },
+      { key: "2026-12-02", label: "12/2", face: "cap", rot: -2 }
+    ],
+    boardsDone: 2,
+    history: [{ date: "11/30", reward: "5,000원 받기", count: 30 }],
+    lastVisit: "2026-12-08"
+  };
+  legacy.checks[todayKeyStr()] = { "w1#1": true, "x1": true };
+  localStorage.setItem(KEY, JSON.stringify(legacy));
+
+  (async function () {
+    try {
+      /* ===== 1) 기존 저장 데이터 호환 + 추가 미션 체크리스트 ===== */
+      var f = makeFrame(390, 3200);
+      var w, d;
+      await new Promise(function (r) { f.addEventListener("load", r, { once: true }); });
+      w = f.contentWindow; d = w.document;
+      await wait(1200);
+      var st = w.__jaeyun.getState();
+
+      out("== 1) 기존 데이터 호환 (390px) ==");
+      check("제목 유지", st.title === "출동! 재윤 대원의 미션 대작전", st.title);
+      check("상품 유지", st.reward === "5,000원 받기", st.reward);
+      check("스티커 2개 유지", st.board.length === 2, "board=" + st.board.length);
+      check("달성한 판 2개 유지", st.boardsDone === 2, "boardsDone=" + st.boardsDone);
+      check("기록 1건 유지", st.history.length === 1, "history=" + st.history.length);
+      check("수요일 사용자 목록 유지", names(st.schedule["3"]) === "수요일 미션A / 수요일 미션B", names(st.schedule["3"]));
+      check("다른 요일은 기본 목록", names(st.schedule["1"]).indexOf("소마셈 2장") !== -1, names(st.schedule["1"]));
+      check("추가 미션 목록 유지", names(st.extraMissions) === "피아노 30분 / 정리하기", names(st.extraMissions));
+      check("오늘 부분 체크 유지 (w1 1단계)", d.querySelector('#missionList .mission[data-mid="w1"] .tick').textContent === "1/2", d.querySelector('#missionList .mission[data-mid="w1"] .tick').textContent);
+      check("오늘 추가 미션 1개 체크 유지", w.__jaeyun.extraDoneCount() === 1, "done=" + w.__jaeyun.extraDoneCount());
+      check("추가 미션 진행률 표시", d.getElementById("extraProgress").textContent === "1 / 2", d.getElementById("extraProgress").textContent);
+      check("추가 미션 체크리스트 2개", d.querySelectorAll("#extraList .mission").length === 2, "items=" + d.querySelectorAll("#extraList .mission").length);
+      out("  extraStatus: " + d.getElementById("extraStatus").textContent);
+      out("  extraHint: " + d.getElementById("extraHint").textContent);
+      out("  " + measure(w, 390, "기존 데이터 화면"));
+
+      /* ===== 2) 추가 미션 모두 체크 → 스티커 +1 (하루 1회) ===== */
+      out("\n== 2) 추가 미션 모두 완료 → 스티커 +1 ==");
+      var before = st.board.length;
+      var cards = d.querySelectorAll("#extraList .mission");
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].click();
+        await wait(320);
+      }
+      st = w.__jaeyun.getState();
+      check("모두 체크 후 스티커 +1", st.board.length === before + 1, before + " → " + st.board.length);
+      check("추가 미션 스티커 1개", st.board[st.board.length - 1].extra === true, JSON.stringify(st.board[st.board.length - 1]));
+      check("진행률 2 / 2", d.getElementById("extraProgress").textContent === "2 / 2", d.getElementById("extraProgress").textContent);
+      out("  extraStatus: " + d.getElementById("extraStatus").textContent);
+      out("  extraHint: " + d.getElementById("extraHint").textContent);
+      out("  extraLog: " + d.getElementById("extraLog").textContent);
+
+      /* 하루 1회: 다시 풀었다가 다시 체크해도 더 안 나감 */
+      cards = d.querySelectorAll("#extraList .mission");
+      cards[1].click();
+      await wait(300);
+      cards = d.querySelectorAll("#extraList .mission");
+      cards[1].click();
+      await wait(600);
+      st = w.__jaeyun.getState();
+      check("다시 체크해도 중복 지급 없음", st.board.length === before + 1, before + " → " + st.board.length);
+
+      /* 새로고침해도 중복 없음 */
+      f.contentWindow.location.reload();
+      await new Promise(function (r) { f.addEventListener("load", r, { once: true }); });
+      await wait(1200);
+      st = f.contentWindow.__jaeyun.getState();
+      check("새로고침 후에도 중복 없음", st.board.length === before + 1, before + " → " + st.board.length);
+      d = f.contentWindow.document; w = f.contentWindow;
+
+      /* ===== 3) 요일 목록 전체 복사 ===== */
+      out("\n== 3) 📋 이 요일 목록을 월~일 전체에 복사 ==");
+      d.getElementById("momBtn").click();
+      await wait(500);
+      var q = d.getElementById("gateQuestion").textContent || "";
+      var m = q.match(/(\d+)\s*\+\s*(\d+)/);
+      check("어른 확인 문제 표시", !!m, q);
+      if (m) {
+        d.getElementById("gateAnswer").value = String(parseInt(m[1], 10) + parseInt(m[2], 10));
+        d.getElementById("gateOkBtn").click();
+      }
+      await wait(700);
+      check("엄마 설정 열림", d.getElementById("settingsWrap").hidden === false);
+      d.querySelector('#editDayTabs .day-tab[data-day="3"]').click();
+      await wait(300);
+      out("  editDayNote: " + d.getElementById("editDayNote").textContent);
+      out("  copyDayBtn: " + d.getElementById("copyDayBtn").textContent);
+      check("복사 버튼 보임", d.getElementById("copyDayBtn").textContent.indexOf("월~일 전체에 복사") !== -1, d.getElementById("copyDayBtn").textContent);
+      out("  " + measure(w, 390, "엄마 설정 열림"));
+
+      d.getElementById("copyDayBtn").click();
+      await wait(300);
+      check("한 번 누르면 확인 대기", d.getElementById("copyDayBtn").textContent.indexOf("한 번 더") !== -1, d.getElementById("copyDayBtn").textContent);
+      st = w.__jaeyun.getState();
+      check("확인 전에는 안 바뀜", names(st.schedule["1"]).indexOf("소마셈") !== -1, names(st.schedule["1"]));
+      out("  " + measure(w, 390, "복사 확인 대기"));
+
+      d.getElementById("copyDayBtn").click();
+      await wait(700);
+      st = w.__jaeyun.getState();
+      var all = ["0", "1", "2", "3", "4", "5", "6"];
+      var same = all.every(function (k) { return names(st.schedule[k]) === "수요일 미션A / 수요일 미션B"; });
+      check("월~일 7일 모두 수요일 목록", same, all.map(function (k) { return k + ":" + names(st.schedule[k]); }).join(" | "));
+      check("복사 후에도 스티커 유지", st.board.length === before + 1, "board=" + st.board.length);
+      check("복사 후에도 달성한 판 유지", st.boardsDone === 2, "boardsDone=" + st.boardsDone);
+      check("복사 후에도 추가 미션 목록 유지", names(st.extraMissions) === "피아노 30분 / 정리하기", names(st.extraMissions));
+      out("  toast/버튼: " + d.getElementById("copyDayBtn").textContent);
+      d.querySelector("#settingsWrap .x-btn").click();
+      await wait(300);
+
+      /* ===== 4) 모바일 폭 390 / 375 / 360 ===== */
+      out("\n== 4) 모바일 폭 검사 ==");
+      localStorage.removeItem(KEY);
+      var widths = [390, 375, 360];
+      var frames = [];
+      for (var k = 0; k < widths.length; k++) frames.push(makeFrame(widths[k], 3000));
+      for (var k2 = 0; k2 < frames.length; k2++) {
+        await new Promise(function (r) { frames[k2].addEventListener("load", r, { once: true }); });
+      }
+      for (var k3 = 0; k3 < frames.length; k3++) {
+        var fw = frames[k3].contentWindow, fd = fw.document;
+        await wait(900);
+        out(measure(fw, widths[k3], "기본 화면"));
+        /* 엄마 설정 열어서 복사 버튼까지 확인 */
+        fd.getElementById("momBtn").click();
+        await wait(400);
+        var q2 = fd.getElementById("gateQuestion").textContent || "";
+        var m2 = q2.match(/(\d+)\s*\+\s*(\d+)/);
+        if (m2) {
+          fd.getElementById("gateAnswer").value = String(parseInt(m2[1], 10) + parseInt(m2[2], 10));
+          fd.getElementById("gateOkBtn").click();
+          await wait(600);
+        }
+        out(measure(fw, widths[k3], "엄마 설정"));
+      }
+    } catch (err) {
+      failed = true;
+      out("검사 실패: " + err);
+    }
+    out("");
+    out(failed ? "RESULT: FAIL" : "RESULT: PASS");
+    document.title = "DONE";
+    document.getElementById("out").className = failed ? "bad" : "";
+  })();
+})();
+</script>
+</body>
+</html>
