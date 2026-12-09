@@ -39,7 +39,7 @@
     col.appendChild(hd);
     var f = document.createElement("iframe");
     f.width = w;
-    f.style.height = (h || 3000) + "px";
+    f.style.height = (h || 3600) + "px";
     f.src = APP;
     col.appendChild(f);
     document.getElementById("row").appendChild(col);
@@ -102,7 +102,7 @@
     history: [{ date: "11/30", reward: "5,000원 받기", count: 30 }],
     lastVisit: "2026-12-08"
   };
-  legacy.checks[todayKeyStr()] = { "w1#1": true, "x1": true };
+  legacy.checks[todayKeyStr()] = { "w1#1": true, "x#x1": true };
   localStorage.setItem(KEY, JSON.stringify(legacy));
 
   (async function () {
@@ -135,9 +135,9 @@
       /* ===== 2) 추가 미션 모두 체크 → 스티커 +1 (하루 1회) ===== */
       out("\n== 2) 추가 미션 모두 완료 → 스티커 +1 ==");
       var before = st.board.length;
-      var cards = d.querySelectorAll("#extraList .mission");
-      for (var i = 0; i < cards.length; i++) {
-        cards[i].click();
+      var count = d.querySelectorAll("#extraList .mission").length;
+      for (var i = 0; i < count; i++) {
+        d.querySelectorAll("#extraList .mission")[i].click();
         await wait(320);
       }
       st = w.__jaeyun.getState();
@@ -211,7 +211,7 @@
       localStorage.removeItem(KEY);
       var widths = [390, 375, 360];
       var frames = [];
-      for (var k = 0; k < widths.length; k++) frames.push(makeFrame(widths[k], 3000));
+      for (var k = 0; k < widths.length; k++) frames.push(makeFrame(widths[k], 3600));
       for (var k2 = 0; k2 < frames.length; k2++) {
         await new Promise(function (r) { frames[k2].addEventListener("load", r, { once: true }); });
       }
