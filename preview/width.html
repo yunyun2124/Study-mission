@@ -9,7 +9,7 @@
   .row { display: flex; gap: 10px; align-items: flex-start; padding: 8px; }
   .col { flex: 0 0 auto; }
   .col h2 { font-size: 13px; margin: 0 0 4px; }
-  iframe { border: 2px solid #555; display: block; height: 3000px; }
+  iframe { border: 2px solid #555; display: block; height: 2600px; }
   pre { font-size: 12px; white-space: pre-wrap; padding: 8px; margin: 0; color: #9f9; }
   .bad { color: #f88; }
 </style>
@@ -22,30 +22,29 @@
   var widths = [390, 375, 360];
   var lines = [];
   var row = document.getElementById("row");
-  var pending = widths.length;
 
-  function check(win, width) {
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function measure(win, width, label) {
     var doc = win.document;
     var de = doc.documentElement;
-    var out = [];
-    out.push("[" + width + "px] scrollWidth=" + de.scrollWidth + " clientWidth=" + de.clientWidth +
-      (de.scrollWidth > de.clientWidth ? "  ⚠ 가로 넘침 " + (de.scrollWidth - de.clientWidth) + "px" : "  ✓ 넘침 없음"));
-
+    var head = "[" + width + "px" + (label ? " · " + label : "") + "] scrollWidth=" + de.scrollWidth + " clientWidth=" + de.clientWidth +
+      (de.scrollWidth > de.clientWidth ? "  ⚠ 가로 넘침 " + (de.scrollWidth - de.clientWidth) + "px" : "  ✓ 넘침 없음");
     var all = doc.querySelectorAll("body *");
     var bad = [];
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       var st = win.getComputedStyle(el);
-      if (st.display === "none" || st.visibility === "hidden") continue;
+      if (st.display === "none" || st.visibility === "hidden" || st.position === "fixed") continue;
       var r = el.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) continue;
       if (r.right > width + 0.5 || r.left < -0.5) {
-        bad.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.className && typeof el.className === "string" ? "." + el.className.split(" ").join(".") : "") +
+        bad.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+          (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).join(".") : "") +
           " [" + Math.round(r.left) + "~" + Math.round(r.right) + "]");
       }
     }
-    out.push("  요소 넘침 " + bad.length + "건" + (bad.length ? ": " + bad.slice(0, 6).join(" | ") : ""));
-    return out.join("\n");
+    return head + "\n  요소 넘침 " + bad.length + "건" + (bad.length ? ": " + bad.slice(0, 6).join(" | ") : "");
   }
 
   widths.forEach(function (w) {
@@ -57,20 +56,52 @@
     var f = document.createElement("iframe");
     f.width = w;
     f.src = "./index.html";
-    f.addEventListener("load", function () {
-      try {
-        lines.push(check(f.contentWindow, w));
-      } catch (err) {
-        lines.push("[" + w + "px] 측정 실패: " + err);
-      }
-      pending -= 1;
-      var pre = document.getElementById("out");
-      pre.textContent = lines.join("\n\n");
-      pre.className = lines.join(" ").indexOf("⚠") >= 0 || lines.join(" ").indexOf("넘침 0건") === -1 ? "bad" : "";
-      document.title = pending === 0 ? "DONE" : "measuring " + pending;
-    });
     col.appendChild(f);
     row.appendChild(col);
+
+    f.addEventListener("load", function () {
+      var win = f.contentWindow;
+      var doc = win.document;
+      var res = [];
+      (async function () {
+        try {
+          await wait(500);
+          res.push(measure(win, w, "기본 화면"));
+
+          doc.getElementById("extraBtn").click();
+          await wait(600);
+          res.push(measure(win, w, "추가 미션 상"));
+          var sheet = doc.getElementById("extraWrap").querySelector(".sheet");
+          var sr = sheet.getBoundingClientRect();
+          res.push("  시트 " + Math.round(sr.left) + "~" + Math.round(sr.right) + " (width " + Math.round(sr.width) + ")");
+          doc.querySelector("#extraWrap .x-btn").click();
+          await wait(400);
+
+          doc.getElementById("momBtn").click();
+          await wait(400);
+          var q = doc.getElementById("gateQuestion").textContent || "";
+          var m = q.match(/(\d+)\s*\+\s*(\d+)/);
+          if (m) {
+            doc.getElementById("gateAnswer").value = String(parseInt(m[1], 10) + parseInt(m[2], 10));
+            doc.getElementById("gateOkBtn").click();
+            await wait(600);
+            res.push(measure(win, w, "엄마 설정"));
+            doc.querySelector("#settingsWrap .x-btn").click();
+            await wait(300);
+          } else {
+            res.push("  어른 확인 문제를 읽지 못했어요: " + q);
+          }
+        } catch (err) {
+          res.push("[" + w + "px] 측정 실패: " + err);
+        }
+        lines.push(res.join("\n"));
+        var pre = document.getElementById("out");
+        pre.textContent = lines.join("\n\n");
+        var joined = lines.join(" ");
+        pre.className = joined.indexOf("⚠") >= 0 || joined.indexOf("넘침 0건") === -1 ? "bad" : "";
+        if (lines.length === widths.length) document.title = "DONE";
+      })();
+    });
   });
 })();
 </script>
