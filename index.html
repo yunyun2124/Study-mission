@@ -1782,7 +1782,20 @@ button, .mission { touch-action: manipulation; }
     s.boardsDone = isFinite(Number(raw.boardsDone)) ? Math.max(0, Math.floor(Number(raw.boardsDone))) : 0;
     s.history = Array.isArray(raw.history) ? raw.history.slice(-60) : [];
     if (typeof raw.lastVisit === "string") s.lastVisit = raw.lastVisit;
+    if (raw.wolverineSlot12Fixed === true) s.wolverineSlot12Fixed = true;
     return s;
+  }
+
+  /* 한 번만 하는 정리: 울버린을 넣기 전에 이미 받아 둔 12번 칸(인덱스 11) 스티커를 울버린으로 바꿉니다.
+     다른 칸·날짜·메모·추가 미션 기록은 그대로 둡니다. */
+  function fixWolverineSlot12() {
+    if (!state || state.wolverineSlot12Fixed === true) return;
+    if (Array.isArray(state.board) && state.board.length >= 12 &&
+        state.board[11] && state.board[11].face === "ironman") {
+      state.board[11].face = "wolverine";
+    }
+    state.wolverineSlot12Fixed = true;
+    save();
   }
 
   function load() {
@@ -1794,6 +1807,7 @@ button, .mission { touch-action: manipulation; }
     } else {
       state = freshState();
     }
+    fixWolverineSlot12();
   }
 
   function save() {
