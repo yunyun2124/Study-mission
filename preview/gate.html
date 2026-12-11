@@ -126,6 +126,16 @@
     return win().__jaeyun.getState();
   }
 
+  function allPrimaryChecks() {
+    var c = {};
+    for (var i = 0; i < MISSIONS.length; i++) {
+      var m = MISSIONS[i];
+      if (m.steps) { for (var j = 0; j < m.steps.length; j++) c[m.id + "#" + m.steps[j]] = true; }
+      else c[m.id] = true;
+    }
+    return c;
+  }
+
   function boardCount() { return win().__jaeyun.getState().board.length; }
   function extraCount() { return win().__jaeyun.extraTodayCount(); }
 
@@ -171,7 +181,8 @@
     eq("B primary sticker", stB.board.filter(function (e) { return !e.extra && !e.manual; }).length, 1);
     eq("B extra sticker", stB.board.filter(function (e) { return e.extra; }).length, 1);
     truthy("B extra status done", (g("extraStatus").textContent || "").indexOf("추가 미션 완료") >= 0);
-    truthy("B extraHint done", (g("extraHint").textContent || "").indexOf("추가 미션 스티커 완료") >= 0);
+    truthy("B extraBtn done", (g("extraBtn").textContent || "").indexOf("추가 미션 스티커 완료") >= 0);
+    truthy("B extraHint done", (g("extraHint").textContent || "").indexOf("받았어요") >= 0);
     truthy("B lock badge hidden", g("extraLock").hidden === true);
     /* 하루 1회: 하나 풀었다 다시 체크해도 추가 지급 없음 */
     var card0 = doc().querySelector("#extraList .mission");
@@ -252,7 +263,16 @@
     truthy("G mission tip text", (g("missionTip").textContent || "").indexOf("스티커를 받은 뒤") >= 0);
     var descs = doc().querySelectorAll(".path-desc");
     truthy("G path2 desc has condition", (descs[1].textContent || "").indexOf("필수 미션을 다 한 뒤") >= 0);
+    /* 필수 스티커까지 받아 문이 열린 상태의 기본 안내 */
+    var openSt = baseState();
+    openSt.checks[tKey()] = allPrimaryChecks();
+    openSt.board = [{ key: tKey(), label: "12/11", face: "ironman", rot: 0 }];
+    await boot(openSt, 390, 900);
+    eq("G gate=open after primary stamp", win().__jaeyun.extraGate(), "open");
     truthy("G default status text", (g("extraStatus").textContent || "").indexOf("필수 미션을 다 한 뒤") >= 0);
+    truthy("G extraHint default", (g("extraHint").textContent || "").indexOf("추가 미션 0 / 3") >= 0);
+    truthy("G lock badge hidden when open", g("extraLock").hidden === true);
+    overflowCheck("open state", 390);
 
     document.getElementById("meta").textContent = "RESULT: " + (fails ? "FAIL (" + fails + ")" : "PASS");
   }
@@ -269,14 +289,20 @@
       c["x#x_eng"] = true;
       s.checks[tKey()] = c;
     } else if (kind === "stamp") {
-      var c2 = {};
-      for (var i = 0; i < MISSIONS.length; i++) {
-        var m = MISSIONS[i];
-        if (m.steps) { for (var j = 0; j < m.steps.length; j++) c2[m.id + "#" + m.steps[j]] = true; }
-        else c2[m.id] = true;
-      }
+      var c2 = allPrimaryChecks();
       c2["x#x_book"] = true; c2["x#x_work"] = true; c2["x#x_eng"] = true;
       s.checks[tKey()] = c2;
+    } else if (kind === "open") {
+      s.checks[tKey()] = allPrimaryChecks();
+      s.board = [{ key: tKey(), label: "12/11", face: "ironman", rot: 0 }];
+    } else if (kind === "done") {
+      var c3 = allPrimaryChecks();
+      c3["x#x_book"] = true; c3["x#x_work"] = true; c3["x#x_eng"] = true;
+      s.checks[tKey()] = c3;
+      s.board = [
+        { key: tKey(), label: "12/11", face: "ironman", rot: 0 },
+        { key: tKey(), label: "12/11", face: "cap", rot: -4, extra: true, extraReason: "추가 미션 모두 완료", extraEmoji: "⭐" }
+      ];
     }
     window.localStorage.setItem(KEY, JSON.stringify(s));
     document.getElementById("meta").textContent = "SEEDED:" + kind;
