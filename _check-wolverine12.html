@@ -69,12 +69,14 @@
     return ok;
   }
 
-  function loadFrame(seed) {
+  function loadFrame(seed, keep) {
     return new Promise(function (resolve) {
-      if (seed === null) {
-        try { localStorage.removeItem(KEY); } catch (e) {}
-      } else if (seed) {
-        localStorage.setItem(KEY, JSON.stringify(seed));
+      if (!keep) {
+        if (seed === null) {
+          try { localStorage.removeItem(KEY); } catch (e) {}
+        } else {
+          localStorage.setItem(KEY, JSON.stringify(seed));
+        }
       }
       var done = false;
       function fire() { if (done) return; done = true; setTimeout(resolve, 500); }
@@ -99,7 +101,7 @@
 
   function sameTests(st, ref) {
     var b = st.board, ok = true;
-    ok = line("칸 수 " + b.length + "칸 유지", b.length === ref.length) && ok;
+    ok = line("칸 수 " + b.length + "칸 유지 (기대 " + ref.length + ")", b.length === ref.length) && ok;
     var others = true;
     for (var i = 0; i < ref.length; i++) {
       if (i === 11) continue;
@@ -118,12 +120,13 @@
   async function run(name) {
     if (!auto) log.textContent = "";
     line("■ " + name);
-    var seed = null, ref = null;
+    var seed = null, ref = null, keep = false;
     if (name === "옛 데이터(12번 ironman)") { seed = JSON.parse(JSON.stringify(seedBase)); ref = seedBase; }
+    else if (name === "그대로 다시 열기") { keep = true; }
     else if (name === "12번이 thor인 데이터") { seed = JSON.parse(JSON.stringify(seedBase)); seed.board[11].face = "thor"; ref = seed; }
     else if (name === "11칸 데이터") { seed = { board: seedBase.board.slice(0, 11), checks: {}, boardsDone: 0 }; ref = null; }
     else if (name === "처음 방문") { seed = null; }
-    await loadFrame(seed);
+    await loadFrame(seed, keep);
     var st = readState();
     if (!st) { line("저장된 기록을 읽지 못했어요", false); return; }
     var cs = cells();
@@ -138,8 +141,8 @@
       line("12번 칸 날짜 표시 = " + (cs[11].label || "").trim(), (cs[11].label || "").indexOf("11/27") !== -1);
       line("가로 넘침 없음 (390px)", f.contentDocument.documentElement.scrollWidth <= 390);
     } else if (name === "그대로 다시 열기") {
-      line("12번 칸 여전히 " + st.board[11].face, st.board[11].face === "wolverine");
-      line("화면 12번 칸 = " + cs[11].src, cs[11].src === "stickers/wolverine.webp");
+      line("12번 칸 여전히 " + (st.board[11] || {}).face, !!st.board[11] && st.board[11].face === "wolverine");
+      line("화면 12번 칸 = " + (cs[11] ? cs[11].src : "없음"), !!cs[11] && cs[11].src === "stickers/wolverine.webp");
       line("칸 수 " + st.board.length, st.board.length === 14);
     } else if (name === "12번이 thor인 데이터") {
       line("thor 그대로 두었는지 = " + st.board[11].face, st.board[11].face === "thor");
@@ -147,7 +150,7 @@
     } else if (name === "11칸 데이터") {
       line("칸 수 " + st.board.length + " 유지", st.board.length === 11);
       var facesOk = st.board.every(function (e, i) { return e.face === seed.board[i].face; });
-      line("11칸 얼굴 그대로", facesOk);
+      line("11칸 얼굴 그대로: " + st.board.map(function (e) { return e.face; }).join(","), facesOk);
       line("플래그 기록", st.wolverineSlot12Fixed === true);
       line("12번째 칸이 비어 있음", !cs[11] || cs[11].src === null);
     } else if (name === "처음 방문") {
@@ -170,8 +173,10 @@
   });
   if (auto) {
     (async function () {
-      for (var i = 0; i < order.length; i++) { await run(order[i]); }
-      await run(order[0]);
+      for (var i = 0; i < order.length; i++) {
+        try { await run(order[i]); } catch (e) { line("예외: " + e.message, false); }
+      }
+      try { await run(order[0]); } catch (e) { line("예외: " + e.message, false); }
       document.body.setAttribute("data-done", "1");
     })();
   }
