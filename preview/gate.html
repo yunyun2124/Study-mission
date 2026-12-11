@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>임시 검사 · 추가 미션 조건</title>
+<style>
+  body { margin: 0; padding: 8px; background: #111; color: #eee; font: 12px/1.5 ui-monospace, monospace; }
+  #out { white-space: pre-wrap; }
+  .pass { color: #7ef0b2; }
+  .fail { color: #ff8080; }
+  iframe { display: block; border: 1px solid #444; margin: 8px 0; background: #000; }
+  .meta { color: #9ab; }
+</style>
+</head>
+<body>
+<p class="meta" id="meta">RUNNING</p>
+<iframe id="f" width="390" height="900" title="미션판 검사"></iframe>
+<div id="out">RUNNING</div>
+<script>
+(function () {
+  "use strict";
+  var KEY = "jaeyun.missionboard.v1";
+  var BASE = location.pathname.replace(/preview\/gate\.html$/, "");
+  var f = document.getElementById("f");
+  var out = document.getElementById("out");
+  var lines = [];
+  var fails = 0;
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function tKey() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function tDay() { return new Date().getDay(); }
+  function wait(ms) { return new Promise(function (r) { window.setTimeout(r, ms); }); }
+  function log(ok, name, detail) {
+    if (!ok) fails += 1;
+    lines.push((ok ? "PASS " : "FAIL ") + name + (detail ? "  [" + detail + "]" : ""));
+    out.innerHTML = lines.map(function (l) {
+      return '<span class="' + (l.indexOf("PASS") === 0 ? "pass" : "fail") + '">' + l.replace(/</g, "&lt;") + "</span>";
+    }).join("\n");
+  }
+  function eq(name, got, want) { log(got === want, name, "got=" + JSON.stringify(got) + " want=" + JSON.stringify(want)); }
+  function truthy(name, got) { log(!!got, name, JSON.stringify(got)); }
+
+  var MISSIONS = [
+    { id: "m_soma", emoji: "🔢", name: "소마셈 2장", steps: ["1", "2"] },
+    { id: "m_1031", emoji: "➕", name: "1031 2장", steps: ["1", "2"] },
+    { id: "m_book", emoji: "📚", name: "책 3권 독서", steps: ["1", "2", "3"] },
+    { id: "m_poke", emoji: "✏️", name: "포켓몬 한글쓰기" },
+    { id: "m_phonics", emoji: "🔤", name: "슈퍼매직파닉스" },
+    { id: "m_sight", emoji: "👀", name: "사이트워드" },
+    { id: "m_engread", emoji: "📖", name: "영어독서 2권", steps: ["1", "2"] }
+  ];
+  var EXTRAS = [
+    { id: "x_book", emoji: "📚", name: "책 더 읽기" },
+    { id: "x_work", emoji: "✏️", name: "문제집 더 풀기" },
+    { id: "x_eng", emoji: "🔤", name: "영어 더 하기" }
+  ];
+
+  function baseState() {
+    var s = {
+      version: 1,
+      title: "출동! 재윤 대원의 미션 대작전",
+      reward: "5,000원 받기",
+      schedule: {},
+      extraMissions: JSON.parse(JSON.stringify(EXTRAS)),
+      checks: {},
+      board: [],
+      boardsDone: 0,
+      history: [],
+      lastVisit: tKey()
+    };
+    var days = [1, 2, 3, 4, 5, 6, 0];
+    for (var i = 0; i < days.length; i++) s.schedule[String(days[i])] = JSON.parse(JSON.stringify(MISSIONS));
+    return s;
+  }
+
+  function seed(state) {
+    window.localStorage.setItem(KEY, JSON.stringify(state));
+  }
+
+  function loadFrame(w, h) {
+    return new Promise(function (res) {
+      f.width = w || 390;
+      f.height = h || 900;
+      f.onload = function () { res(); };
+      f.src = BASE + "?r=" + Math.random();
+    });
+  }
+
+  async function boot(state, w, h) {
+    seed(state);
+    await loadFrame(w, h);
+    await wait(1100); /* init + maybeAwardExtra(700ms) */
+  }
+
+  function doc() { return f.contentDocument; }
+  function win() { return f.contentWindow; }
+  function g(id) { return doc().getElementById(id); }
+
+  async function clickAllExtras() {
+    var guard = 0;
+    while (guard < 24) {
+      var left = doc().querySelectorAll('#extraList .mission[aria-checked="false"]');
+      if (!left.length) break;
+      left[0].click();
+      await wait(300);
+      guard += 1;
+    }
+    return win().__jaeyun.extraDoneCount();
+  }
+
+  async function completeAllMissions() {
+    var guard = 0;
+    while (guard < 24) {
+      var cards = doc().querySelectorAll("#missionList .mission[data-mid]");
+      var left = null;
+      for (var i = 0; i < cards.length; i++) {
+        if (!cards[i].classList.contains("done")) { left = cards[i]; break; }
+      }
+      if (!left) break;
+      left.click();
+      await wait(220);
+      guard += 1;
+    }
+    return win().__jaeyun.getState();
+  }
+
+  function boardCount() { return win().__jaeyun.getState().board.length; }
+  function extraCount() { return win().__jaeyun.extraTodayCount(); }
+
+  function overflowCheck(label, w) {
+    var sw = doc().documentElement.scrollWidth;
+    var iw = win().innerWidth;
+    log(sw <= iw + 1, "overflow " + label + " @" + w + "px", "scrollWidth=" + sw + " innerWidth=" + iw);
+  }
+
+  async function run() {
+    var dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+    var setup = new URLSearchParams(location.search).get("setup");
+    document.getElementById("meta").textContent = "오늘: " + tKey() + " (" + dayNames[tDay()] + ")";
+    if (setup) { await setupOnly(setup); return; }
+    window.localStorage.removeItem(KEY);
+
+    /* ---------- Case A: 본 미션 미완료 + 추가 미션 전부 체크 → 미지급 ---------- */
+    await boot(baseState(), 390, 900);
+    eq("A gate=locked", win().__jaeyun.extraGate(), "locked");
+    truthy("A lock badge visible", !g("extraLock").hidden);
+    truthy("A lock badge text", (g("extraLock").textContent || "").indexOf("필수 미션 먼저 완료") >= 0);
+    truthy("A status locked text", (g("extraStatus").textContent || "").indexOf("모두 완료") >= 0);
+    var doneA = await clickAllExtras();
+    eq("A extras all checked", doneA, 3);
+    eq("A board count (no sticker)", boardCount(), 0);
+    eq("A extraTodayCount", extraCount(), 0);
+    truthy("A toast blocked", (g("toast").textContent || "").indexOf("먼저 오늘의 필수 미션을 모두 완료") >= 0);
+    truthy("A toast visible", g("toast").hidden === false);
+    truthy("A extraHint locked", (g("extraHint").textContent || "").indexOf("필수 미션 먼저 완료") >= 0);
+    overflowCheck("locked", 390);
+    await wait(2600);
+
+    /* ---------- Case B: 이어서 본 미션 전부 완료 + 본 스티커 → 총 +2 ---------- */
+    await completeAllMissions();
+    eq("B gate=stamp", win().__jaeyun.extraGate(), "stamp");
+    truthy("B lock badge wait text", (g("extraLock").textContent || "").indexOf("필수 스티커") >= 0);
+    eq("B board count before stamp", boardCount(), 0);
+    await wait(50);
+    g("stickerBtn").click();
+    await wait(1700);
+    var stB = win().__jaeyun.getState();
+    eq("B board count after stamp (total +2)", stB.board.length, 2);
+    eq("B primary sticker", stB.board.filter(function (e) { return !e.extra && !e.manual; }).length, 1);
+    eq("B extra sticker", stB.board.filter(function (e) { return e.extra; }).length, 1);
+    truthy("B extra status done", (g("extraStatus").textContent || "").indexOf("추가 미션 완료") >= 0);
+    truthy("B extraHint done", (g("extraHint").textContent || "").indexOf("추가 미션 스티커 완료") >= 0);
+    truthy("B lock badge hidden", g("extraLock").hidden === true);
+    /* 하루 1회: 하나 풀었다 다시 체크해도 추가 지급 없음 */
+    var card0 = doc().querySelector("#extraList .mission");
+    card0.click();
+    await wait(320);
+    doc().querySelector('#extraList .mission[aria-checked="false"]').click();
+    await wait(400);
+    eq("B no double extra sticker", extraCount(), 1);
+    eq("B board still 2", boardCount(), 2);
+    /* 새로고침 뒤에도 중복 없음 */
+    await loadFrame(390, 900);
+    await wait(1200);
+    eq("B reload board 2", boardCount(), 2);
+    eq("B reload extra 1", extraCount(), 1);
+
+    /* ---------- Case C: 본 미션 먼저 완료 → 그다음 추가 미션 → +1 ---------- */
+    await boot(baseState(), 390, 900);
+    await completeAllMissions();
+    g("stickerBtn").click();
+    await wait(500);
+    eq("C board after primary", boardCount(), 1);
+    eq("C gate=open", win().__jaeyun.extraGate(), "open");
+    truthy("C lock badge hidden", g("extraLock").hidden === true);
+    var doneC = await clickAllExtras();
+    eq("C extras checked", doneC, 3);
+    eq("C board total 2", boardCount(), 2);
+    eq("C extra sticker 1", extraCount(), 1);
+
+    /* ---------- Case D: 모바일 폭 390 / 375 / 360 ---------- */
+    var widths = [390, 375, 360];
+    for (var wi = 0; wi < widths.length; wi++) {
+      /* 잠금 배지가 가장 긴 문구인 상태로 검사 */
+      await boot(baseState(), widths[wi], 1000);
+      overflowCheck("locked state", widths[wi]);
+      await completeAllMissions();
+      truthy("D sticker button enabled", g("stickerBtn").disabled === false);
+      overflowCheck("stamp state", widths[wi]);
+      await wait(100);
+    }
+
+    /* ---------- Case E: 쉬는 날(필수 미션 없음)은 그대로 지급 ---------- */
+    var rest = baseState();
+    rest.schedule[String(tDay())] = [];
+    rest.checks[tKey()] = { "x#x_book": true, "x#x_work": true, "x#x_eng": true };
+    await boot(rest, 390, 900);
+    eq("E gate=open (rest day)", win().__jaeyun.extraGate(), "open");
+    eq("E rest day extra awarded", extraCount(), 1);
+    eq("E rest day board 1", boardCount(), 1);
+
+    /* ---------- Case F: 예전 기록 호환 ---------- */
+    var legacy = {
+      version: 1,
+      title: "재윤 대원",
+      reward: "치킨 먹기",
+      schedule: { "1": [{ id: "w1", emoji: "🧹", name: "정리", steps: ["1", "2"] }] },
+      checks: { "2026-12-01": { "w1#1": true, "w1#2": true, "x_book": true } },
+      board: [
+        { key: "2026-12-01", label: "12/1", face: "ironman", rot: 3 },
+        { key: "2026-12-01", label: "12/1", face: "cap", rot: -6, extra: true, extraReason: "추가 미션 모두 완료", extraEmoji: "⭐" }
+      ],
+      boardsDone: 2,
+      history: [{ date: "11/30", reward: "5,000원 받기", count: 30 }]
+    };
+    await boot(legacy, 390, 900);
+    var stF = win().__jaeyun.getState();
+    eq("F title kept", stF.title, "재윤 대원");
+    eq("F reward kept", stF.reward, "치킨 먹기");
+    eq("F board kept", stF.board.length, 2);
+    eq("F extra flag kept", !!stF.board[1].extra, true);
+    eq("F boardsDone kept", stF.boardsDone, 2);
+    eq("F history kept", stF.history.length, 1);
+    eq("F old check kept", !!stF.checks["2026-12-01"], true);
+    eq("F extraMissions default filled", stF.extraMissions.length, 6);
+    eq("F storage key", window.localStorage.getItem(KEY) !== null, true);
+
+    /* ---------- Case G: 문구 ---------- */
+    await boot(baseState(), 390, 900);
+    truthy("G mission tip text", (g("missionTip").textContent || "").indexOf("스티커를 받은 뒤") >= 0);
+    var descs = doc().querySelectorAll(".path-desc");
+    truthy("G path2 desc has condition", (descs[1].textContent || "").indexOf("필수 미션을 다 한 뒤") >= 0);
+    truthy("G default status text", (g("extraStatus").textContent || "").indexOf("필수 미션을 다 한 뒤") >= 0);
+
+    document.getElementById("meta").textContent = "RESULT: " + (fails ? "FAIL (" + fails + ")" : "PASS");
+  }
+
+  async function setupOnly(kind) {
+    var s = baseState();
+    if (kind === "locked") {
+      /* 본 미션 2개만 완료, 추가 미션 3개 전부 체크 */
+      var c = {};
+      c["m_poke"] = true;
+      c["m_sight"] = true;
+      c["x#x_book"] = true;
+      c["x#x_work"] = true;
+      c["x#x_eng"] = true;
+      s.checks[tKey()] = c;
+    } else if (kind === "stamp") {
+      var c2 = {};
+      for (var i = 0; i < MISSIONS.length; i++) {
+        var m = MISSIONS[i];
+        if (m.steps) { for (var j = 0; j < m.steps.length; j++) c2[m.id + "#" + m.steps[j]] = true; }
+        else c2[m.id] = true;
+      }
+      c2["x#x_book"] = true; c2["x#x_work"] = true; c2["x#x_eng"] = true;
+      s.checks[tKey()] = c2;
+    }
+    window.localStorage.setItem(KEY, JSON.stringify(s));
+    document.getElementById("meta").textContent = "SEEDED:" + kind;
+  }
+
+  run().catch(function (e) {
+    out.innerHTML += '\n<span class="fail">ERROR ' + (e && e.message) + "</span>";
+    document.getElementById("meta").textContent = "RESULT: ERROR";
+  });
+})();
+</script>
+</body>
+</html>
