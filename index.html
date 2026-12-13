@@ -831,6 +831,27 @@ button, .mission { touch-action: manipulation; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .row .text-input { flex: 1 1 150px; }
 
+/* 📅 지난 날 스티커 붙이기 */
+.date-pick { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e7d8bd; }
+.date-pick-label {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 15px;
+  color: var(--ink);
+  margin: 0 0 2px;
+}
+.date-row { align-items: stretch; }
+.date-input {
+  flex: 1 1 150px;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.2;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.date-input::-webkit-date-and-time-value { text-align: left; }
+.date-row .mini-btn { flex: 0 0 auto; min-height: 44px; }
+
 .mini-btn {
   font-family: var(--font-title);
   font-size: 15px;
@@ -1510,6 +1531,14 @@ button, .mission { touch-action: manipulation; }
           <button type="button" id="resetTodayBtn" class="mini-btn ghost">오늘 미션 초기화</button>
         </div>
         <p class="field-help">빠진 날은 +1로 보충하고, 잘못 찍었으면 −1로 지워요.</p>
+        <div class="date-pick">
+          <label class="date-pick-label" for="stickerDateInput">📅 지난 날 스티커 붙이기</label>
+          <div class="row date-row">
+            <input id="stickerDateInput" class="text-input date-input" type="date" aria-label="스티커를 붙일 날짜" />
+            <button type="button" id="dateStickerBtn" class="mini-btn">📅 고른 날짜로 +1</button>
+          </div>
+          <p class="field-help">스티커를 누르는 걸 깜빡한 날이 있으면 그 날짜를 골라 붙여요. 스티커 아래에 고른 날짜(<strong>예: 12/12</strong>)가 남아요.</p>
+        </div>
       </div>
 
       <div class="field">
@@ -2002,6 +2031,40 @@ button, .mission { touch-action: manipulation; }
     render();
     renderEditor();
     toast("스티커 1개를 보충했어요 (지금 " + state.board.length + "/30)");
+    if (state.board.length >= BOARD_SIZE) window.setTimeout(openCelebrate, 320);
+  }
+
+  /* 📅 지난 날 스티커 붙이기: 고른 날짜(YYYY-MM-DD)를 key, M/D를 label로 1개 추가
+     (스티커 누르는 걸 깜빡한 날을 그 날짜로 남겨 두기 위한 기능) */
+  function dateKeyToLabel(k) {
+    var parts = String(k || "").split("-");
+    if (parts.length !== 3) return "";
+    var m = parseInt(parts[1], 10);
+    var d = parseInt(parts[2], 10);
+    if (!m || !d) return "";
+    return m + "/" + d;
+  }
+
+  function addStickerOnDate() {
+    var input = byId("stickerDateInput");
+    var key = input ? String(input.value || "").trim() : "";
+    var label = dateKeyToLabel(key);
+    if (!label) {
+      toast("먼저 스티커를 붙일 날짜를 골라 주세요 📅");
+      try { if (input) input.focus(); } catch (err) { /* 무시 */ }
+      return;
+    }
+    if (state.board.length >= BOARD_SIZE) {
+      toast("스티커판이 가득 찼어요! 상품을 받고 새 판을 시작하면 또 붙일 수 있어요 🎁");
+      return;
+    }
+    var face = nextFace();
+    state.board.push({ key: key, label: label, face: face, rot: randomRot(), manual: true });
+    animateIndex = state.board.length - 1;
+    save();
+    render();
+    renderEditor();
+    toast("📅 " + label + " 날짜로 스티커 1개를 붙였어요 (지금 " + state.board.length + "/30)");
     if (state.board.length >= BOARD_SIZE) window.setTimeout(openCelebrate, 320);
   }
 
@@ -2758,6 +2821,10 @@ button, .mission { touch-action: manipulation; }
     if (plus) plus.disabled = state.board.length >= BOARD_SIZE;
     var minus = byId("minusStickerBtn");
     if (minus) minus.disabled = state.board.length === 0;
+    var dateBtn = byId("dateStickerBtn");
+    if (dateBtn) dateBtn.disabled = state.board.length >= BOARD_SIZE;
+    var dateInput = byId("stickerDateInput");
+    if (dateInput && !dateInput.value) dateInput.value = todayKey();
   }
 
   /* ⚙️ 엄마 설정 · ⭐ 추가 미션 목록 고치기 */
@@ -3403,6 +3470,8 @@ button, .mission { touch-action: manipulation; }
     if (plusBtn) plusBtn.addEventListener("click", addStickerManually);
     var minusBtn = byId("minusStickerBtn");
     if (minusBtn) minusBtn.addEventListener("click", removeStickerManually);
+    var dateStickerBtn = byId("dateStickerBtn");
+    if (dateStickerBtn) dateStickerBtn.addEventListener("click", addStickerOnDate);
 
     var exportBtn = byId("exportBtn");
     if (exportBtn) exportBtn.addEventListener("click", function () {
